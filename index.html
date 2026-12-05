@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luck Checker 3000</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1a0b3b, #3b0b4f, #0b2a4f);
+    color: #fff; text-align: center; padding: 20px;
+  }
+  h1 { font-size: 2.2rem; margin-top: 30px; }
+  .sub { opacity: .8; margin-bottom: 30px; }
+  #btn {
+    font-size: 26px; padding: 16px 36px; border: none; border-radius: 50px;
+    background: gold; color: #222; font-weight: bold; cursor: pointer;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  #status { margin-top: 30px; font-size: 1.3rem; min-height: 2em; }
+  .bar { width: min(420px, 90%); height: 22px; margin: 20px auto; background: #ffffff30; border-radius: 12px; overflow: hidden; display: none; }
+  .bar div { height: 100%; width: 0; background: lime; transition: width .4s; }
+
+  /* Reveal screen */
+  #reveal {
+    display: none; position: fixed; inset: 0; z-index: 10;
+    background: #000; animation: shake .5s 3, flash .14s ease-out;
+  }
+  #reveal img, #reveal .fallback {
+    width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0;
+  }
+  .fallback { display: none; align-items: center; justify-content: center; font-size: 40vw; background: #8b5a2b; }
+  #caption {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 18px;
+    background: #000000b0; font-size: 2rem; font-weight: bold; color: yellow;
+  }
+  #again {
+    position: absolute; top: 15px; right: 15px; padding: 10px 18px;
+    font-size: 18px; border: none; border-radius: 10px; cursor: pointer; background: #fff; z-index: 11;
+  }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); } 25% { transform: translate(-12px,8px); }
+    50% { transform: translate(10px,-10px); } 75% { transform: translate(-8px,-6px); }
+  }
+  @keyframes flash { from { opacity: 0; } to { opacity: 1; } }
+  .emoji { position: fixed; top: -50px; font-size: 40px; z-index: 12; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<h1 style="text-align: center; font-size: 24px;">🍀 Luck Checker 3000 🍀</h1>
+<div class="sub" style>Scientifically proven. 100% accurate. (Trust me.)</div>
+
+<button id="btn">Check My Luck</button>
+
+<div class="bar" id="bar"><div id="fill"></div></div>
+<div id="status"></div>
+
+<div id="reveal">
+  <img id="donkey" src="donkey.jpg" alt="donkey">
+  <div class="fallback" id="fallback">🫏</div>
+  <button id="again">Try Again 🔄</button>
+  <div id="caption"></div>
+</div>
+
+<script>
+  const btn = document.getElementById("btn");
+  const status = document.getElementById("status");
+  const bar = document.getElementById("bar");
+  const fill = document.getElementById("fill");
+  const reveal = document.getElementById("reveal");
+  const caption = document.getElementById("caption");
+  const again = document.getElementById("again");
+  const donkey = document.getElementById("donkey");
+  const fallback = document.getElementById("fallback");
+
+  // If donkey.jpg is missing, show a big donkey emoji instead
+  donkey.onerror = () => { donkey.style.display = "none"; fallback.style.display = "flex"; };
+
+  const steps = [
+    "Connecting to the Luck Satellite... 🛰️",
+    "Reading your aura... 🔮",
+    "Asking your ancestors... 👴",
+    "Checking your last 10 exam results... 📉",
+    "Almost done... the computer is shocked 😳",
+    "Result ready! 🎉"
+  ];
+
+  const captions = [
+    "You are VERY lucky... to be this DONKEY! 🫏",
+    "Your luck: 0%. Your donkey level: 100% 🫏",
+    "Congratulations! You won: DONKEY OF THE YEAR 🏆",
+    "Even the donkey says you're a legend 🫏",
+    "Luck not found. Donkey found. 🫏"
+  ];
+
+  // Simple sounds, no files needed
+  let ctx;
+  function beep(freq, time = 0.15, type = "square") {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = 0.08;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + time);
+    } catch (e) {}
+  }
+  function heehaw() {
+    // goes up and down like a donkey bray
+    [500, 700, 450, 700, 450, 700, 300].forEach((f, i) => setTimeout(() => beep(f, 0.18, "sawtooth"), i * 170));
+  }
+
+  function rain() {
+    for (let i = 0; i < 30; i++) {
+      const e = document.createElement("div");
+      e.className = "emoji";
+      e.textContent = "🫏";
+      e.style.left = Math.random() * 100 + "vw";
+      e.style.animationDuration = (2 + Math.random() * 3) + "s";
+      e.style.animationDelay = Math.random() + "s";
+      document.body.append(e);
+      setTimeout(() => e.remove(), 6000);
+    }
+  }
+
+  function run() {
+    btn.disabled = true;
+    bar.style.display = "block";
+    fill.style.width = "0";
+    let i = 0;
+    const timer = setInterval(() => {
+      status.textContent = steps[i];
+      fill.style.width = ((i + 1) / steps.length * 100) + "%";
+      beep(300 + i * 100);
+      i++;
+      if (i === steps.length) {
+        clearInterval(timer);
+        setTimeout(showDonkey, 700);
+      }
+    }, 900);
+  }
+
+  function showDonkey() {
+    caption.textContent = captions[Math.floor(Math.random() * captions.length)];
+    // restart animation
+    reveal.style.display = "none"; void reveal.offsetWidth;
+    reveal.style.display = "block";
+    heehaw();
+    rain();
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+
+  btn.addEventListener("click", run);
+
+  // "Try Again" always gives a donkey 😈
+  again.addEventListener("click", () => {
+    reveal.style.display = "none";
+    btn.disabled = false;
+    status.textContent = "Trying again... same result 🫏";
+    setTimeout(() => { reveal.style.display = "block"; showDonkey(); }, 600);
+  });
+
+  // Press Escape to go back
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { reveal.style.display = "none"; btn.disabled = false; status.textContent = ""; bar.style.display = "none"; }
+  });
+</script>
+</body>
+</html>
